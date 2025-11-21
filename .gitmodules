@@ -1,0 +1,6 @@
+[submodule "libusb"]
+	path = libusb
+	url = https://github.com/libusb/libusb
+[submodule "kiss-json"]
+	path = kiss-json
+	url = https://github.com/BogdanTheGeek/kiss-json
