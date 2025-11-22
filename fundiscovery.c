@@ -85,7 +85,6 @@ int hotplug_callback(struct libusb_context *ctx, struct libusb_device *dev, libu
   if (event == LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED) {
     device_type_t * type = 0;
     usb_id_t connected_id = {.vid = desc.idVendor, .pid = desc.idProduct};
-    // printf("%d\n", sizeof(filter_list)/sizeof(struct filter_item));
     for (int i = 0; i < sizeof(filter_list)/sizeof(struct filter_item); i++) {
       if (filter_list[i].id.id == connected_id.id) {
         type = filter_list[i].type;
@@ -146,33 +145,6 @@ int start_discovery() {
     libusb_exit(usb_ctx);
     return -2;
   }
-
-  // libusb_device **list;
-	// ssize_t cnt = libusb_get_device_list(usb_ctx, &list);
-
-  // ssize_t device_list_pos = 0;
-
-	// for (ssize_t i = 0; i < cnt; i++) {
-	// 	libusb_device *dev = list[i];
-	// 	struct libusb_device_descriptor desc;
-	// 	if (libusb_get_device_descriptor(dev, &desc)) continue;
-  //   usb_id_t connected_id = {.vid = desc.idVendor, .pid = desc.idProduct};
-		
-  //   for (int i = 0; i < sizeof(filter_list)/sizeof(struct filter_item); i++) {
-  //     if (filter_list[i].id.id == connected_id.id) {
-  //       device_list[device_list_pos].dev = dev;
-  //       device_list[device_list_pos].address.dev = libusb_get_device_address(dev);
-  //       device_list[device_list_pos].address.port = libusb_get_port_number(dev);
-  //       device_list[device_list_pos].address.bus = libusb_get_bus_number(dev);
-  //       device_list[device_list_pos].id = connected_id;
-  //       device_list[device_list_pos].type = filter_list[i].type;
-  //       device_list[device_list_pos].n = filter_list[i].type->counter++;
-  //       device_list[device_list_pos].connected = true;
-  //       device_list_pos++;
-  //       break;
-  //     }
-  //   }
-	// }
 
   return 0;
 }

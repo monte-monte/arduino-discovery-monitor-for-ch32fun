@@ -3,12 +3,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <getopt.h>
-// #include <pthread.h>
-
-#include "funmonitor.h"
-#include "json_response.h"
-#include "tcp_log.h"
-#include "os_generic.h"
 
 #if defined( WIN32 ) || defined( _WIN32 )
 #include <winsock2.h>
@@ -31,6 +25,11 @@ typedef struct sockaddr SocketAddr_t;
 #include <netinet/in.h>
 #endif
 #endif
+
+#include "funmonitor.h"
+#include "json_response.h"
+#include "tcp_log.h"
+#include "os_generic.h"
 
 typedef struct {
 #ifdef _WIN32
@@ -142,16 +141,11 @@ int process_read(Process_t *p, char *buf, int size) {
 
 void process_close(Process_t *p) {
 #ifdef _WIN32
-  fprintf(stderr, "closing process\n");
   CloseHandle(p->hStdinWrite);
-  fprintf(stderr, "closed stdin\n");
   CloseHandle(p->hStdoutRead);
-  fprintf(stderr, "closed stdout\n");
   TerminateProcess(p->hProcess, 0);
   // WaitForSingleObject(p->hProcess, 5000);
-  fprintf(stderr, "waited for process\n");
   CloseHandle(p->hProcess);
-  fprintf(stderr, "closed process\n");
 #else
   close(p->fd_in);
   close(p->fd_out);
@@ -288,10 +282,8 @@ int monitor_start(struct monitor_args * mon, char * cmd, char * addr, char * por
   }
 
   mon->sending = true;
-  // pthread_create(&mon->th_sending, NULL, &send_thread, mon);
   mon->th_sending = OGCreateThread(&send_thread, mon);
   mon->receiving = true;
-  // pthread_create(&mon->th_receiving, NULL, &receive_thread, mon);
   mon->th_receiving = OGCreateThread(&receive_thread, mon);
   
   return 0;
@@ -300,13 +292,11 @@ int monitor_start(struct monitor_args * mon, char * cmd, char * addr, char * por
 void monitor_stop(struct monitor_args * mon) {
   if (mon->sending) {
     mon->sending = false;
-    // pthread_cancel(mon->th_sending);
     OGCancelThread(mon->th_sending);
     process_close(&mon->minichlink);
   }
   if (mon->receiving) {
     mon->receiving = false;
-    // pthread_cancel(mon->th_receiving);
     OGCancelThread(mon->th_receiving);
     server_disconnect(&mon->arduino);
   }
@@ -348,7 +338,6 @@ int main(int argc, char ** argv) {
       snprintf(terminal_cmd, sizeof(terminal_cmd), "%s -T", minichlink_path);
       for (int i = 0; i < sizeof(dev_type_list)/sizeof(device_type_t); i++) {
         if (!strncmp(dev_type_list[i].cmd, param3, strlen(dev_type_list[i].cmd))) {
-          // strcat(terminal_cmd, " -T");
           snprintf(terminal_cmd, sizeof(terminal_cmd), "%s %s -T", minichlink_path, dev_type_list[i].cmd);
           break;
         }
@@ -376,29 +365,7 @@ int main(int argc, char ** argv) {
       reply_error("command_error", reply_buffer);
     }
   }
-  
-  // monitor_start(&monitor, "./minichlink/minichlink -T", "127.0.0.1", "12345");
-  
-  // while(true) {
-  //   if (!monitor.sending || !monitor.receiving) {
-  //     if (!monitor.sending) {
-  //       pthread_cancel(monitor.th_receiving);
-  //       monitor.receiving = false;
-  //       break;
-  //     } else {
-  //       pthread_cancel(monitor.th_sending);
-  //       monitor.sending = false;
-  //       break;
-  //     }
-  //   }
-  // }
-  // if (pthread_join(thread1, NULL) || pthread_join(thread2, NULL)) {
-  //   fprintf(stderr, "Error joining thread\n");
-  //   return 1;
-  // }
 
-  logg("Thread has finished. Exiting main thread.\n");
-  // printf("%d %d\n", args.receiving, args.sending);
   return 0;
 }
 
